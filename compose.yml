@@ -1,0 +1,65 @@
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: storypath-app
+    working_dir: /var/www/html
+    volumes:
+      - ./api:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - storypath-network
+
+  mysql:
+    image: mysql:8.4
+    container_name: storypath-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: universo_narrativo
+      MYSQL_USER: universo_user
+      MYSQL_PASSWORD: local_password
+      MYSQL_ROOT_PASSWORD: local_root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - storypath-mysql-data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - storypath-network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: storypath-pma
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - storypath-network
+
+networks:
+  storypath-network:
+    driver: bridge
+
+volumes:
+  storypath-mysql-data:
