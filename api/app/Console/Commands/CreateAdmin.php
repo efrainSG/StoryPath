@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Console\Commands;
@@ -37,12 +36,14 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
-        User::create([
+        $user = new User([
             'name' => $name,
             'email' => $email,
             'password' => $password,
-            'role' => User::ROLE_ADMIN,
         ]);
+
+        $user->role = User::ROLE_ADMIN;
+        $user->save();
 
         $this->info('Administrator created successfully.');
 

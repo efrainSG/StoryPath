@@ -68,7 +68,16 @@ Route::prefix('v1')->group(function () {
 
             return response()->noContent();
         });
+    });
 
+    Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/admin/dashboard', function (Request $request) {
+            return response()->json([
+                'message' => 'Welcome to the administration area.',
+                'user' => $request->user()->name,
+                'role' => $request->user()->role,
+            ]);
+        });
     });
 
 });

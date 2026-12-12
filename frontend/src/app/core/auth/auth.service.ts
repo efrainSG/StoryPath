@@ -9,6 +9,10 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface LoginResponse {
+  user: AuthUser;
+}
+
 export interface AuthUser {
   id: number;
   name: string;
@@ -22,8 +26,8 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/api/v1`;
 
-  login(credentials: LoginRequest): Observable<AuthUser> {
-    return this.http.post<AuthUser>(
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
       `${this.apiUrl}/auth/login`,
       credentials,
     );
