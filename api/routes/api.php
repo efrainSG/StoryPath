@@ -1,76 +1,27 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 Route::prefix('v1')->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Authentication
-    |--------------------------------------------------------------------------
-    */
+    // Autenticación pública
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
 
-    Route::post('/auth/login', function (Request $request) {
-
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
-
-        if (!Auth::guard('web')->attempt($credentials)) {
-            return response()->json([
-                'message' => 'Invalid credentials.',
-            ], 401);
-        }
-
-        $request->session()->regenerate();
-
-        $user = Auth::guard('web')->user();
-
-        return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-            ],
-        ]);
-    });
-
-    /*
-    |--------------------------------------------------------------------------
-    | Authenticated routes
-    |--------------------------------------------------------------------------
-    */
-
+    // Usuario autenticado
     Route::middleware('auth:sanctum')->group(function () {
 
-        Route::get('/user', function (Request $request) {
+        Route::get('/user', [AuthController::class, 'me']);
 
-            $user = $request->user();
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-            return response()->json([
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-            ]);
-        });
-
-        Route::post('/auth/logout', function (Request $request) {
-
-            Auth::guard('web')->logout();
-
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return response()->noContent();
-        });
     });
 
+    // Administración
     Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+
         Route::get('/admin/dashboard', function (Request $request) {
             return response()->json([
                 'message' => 'Welcome to the administration area.',
@@ -79,5 +30,4 @@ Route::prefix('v1')->group(function () {
             ]);
         });
     });
-
 });
