@@ -12,6 +12,12 @@ export const routes: Routes = [
         .then((m) => m.Register),
     },
     {
+    path: 'login',
+    loadComponent: () =>
+        import('./features/auth/login/login')
+        .then((m) => m.Login),
+    },
+    {
         path: '**',
         redirectTo: '',
     },
