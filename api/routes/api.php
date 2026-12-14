@@ -3,9 +3,11 @@
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use App\Http\Controllers\StoryController;
 
 Route::prefix('v1')->group(function () {
 
+    Route::get('/stories', [StoryController::class, 'index']);
     // Autenticación pública
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
