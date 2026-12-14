@@ -9,7 +9,18 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}
+
 export interface LoginResponse {
+  user: AuthUser;
+}
+
+export interface RegisterResponse {
   user: AuthUser;
 }
 
@@ -17,6 +28,7 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  role: string;
 }
 
 @Injectable({
@@ -25,6 +37,13 @@ export interface AuthUser {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/api/v1`;
+
+  register(data: RegisterRequest): Observable<RegisterResponse> {
+    return this.http.post<RegisterResponse>(
+      `${this.apiUrl}/auth/register`,
+      data,
+    );
+  }
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(
