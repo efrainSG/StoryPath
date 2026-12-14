@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
 import {AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators} from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { finalize, switchMap } from 'rxjs';
+import { finalize, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CsrfService } from '../../../core/auth/csrf.service';
 import { Router } from '@angular/router';
+import { AuthState } from '../../../core/auth/auth-state.service';
 
 @Component({
   selector: 'app-register',
@@ -17,6 +18,7 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly csrfService = inject(CsrfService);
   private readonly router = inject(Router);
+  private readonly authState = inject(AuthState);
 
   isSubmitting = false;
   successMessage = '';
@@ -98,7 +100,10 @@ export class Register {
         ),
         switchMap(() => {
           registrationCreated = true;
-          return this.authService.me();
+
+          return this.authService.me().pipe(
+            tap((user) => this.authState.setUser(user)),
+          );
         }),
         finalize(() => {
           this.isSubmitting = false;
