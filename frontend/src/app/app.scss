@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.site-header {
+  width: 100%;
+  background: #172033;
+  color: #ffffff;
+  border-bottom: 1px solid #29354b;
+}
+
+.header-content {
+  max-width: 1200px;
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 0 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.brand {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.brand-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.main-navigation,
+.user-navigation {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.main-navigation a,
+.user-navigation a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+.main-navigation a:hover,
+.user-navigation a:hover,
+.main-navigation a.active {
+  color: #ffffff;
+}
+
+.user-name {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.register-link {
+  padding: 9px 16px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+}
+
+.register-link:hover {
+  background: #29354b;
+}
+
+.loading-message {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.page-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+@media (max-width: 640px) {
+  .header-content {
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .brand {
+    width: 100%;
+  }
+
+  .main-navigation,
+  .user-navigation {
+    gap: 16px;
+  }
+
+  .page-content {
+    padding: 24px 16px;
+  }
+}
+
+.logout-button {
+  padding: 9px 16px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.logout-button:hover {
+  background: #29354b;
+  color: #ffffff;
+}
