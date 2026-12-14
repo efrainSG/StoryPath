@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { finalize, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CsrfService } from '../../../core/auth/csrf.service';
-
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -16,6 +16,7 @@ export class Register {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly csrfService = inject(CsrfService);
+  private readonly router = inject(Router);
 
   isSubmitting = false;
   successMessage = '';
@@ -64,20 +65,27 @@ export class Register {
     return this.registerForm.controls.password_confirmation;
   }
 
+
   onSubmit(): void {
     this.registerForm.markAllAsTouched();
-    
+
     if (this.registerForm.invalid || this.isSubmitting) {
       return;
     }
-  
+
     this.isSubmitting = true;
     this.successMessage = '';
     this.errorMessage = '';
-  
-    const { name, email, password, password_confirmation } =
-      this.registerForm.getRawValue();
-  
+
+    const {
+      name,
+      email,
+      password,
+      password_confirmation,
+    } = this.registerForm.getRawValue();
+
+    let registrationCreated = false;
+
     this.csrfService.initialize()
       .pipe(
         switchMap(() =>
@@ -88,22 +96,35 @@ export class Register {
             password_confirmation,
           }),
         ),
+        switchMap(() => {
+          registrationCreated = true;
+          return this.authService.me();
+        }),
         finalize(() => {
           this.isSubmitting = false;
         }),
       )
       .subscribe({
-        next: (response) => {
-          this.successMessage = `¡Bienvenido, ${response.user.name}! Tu cuenta está lista.`;
+        next: (user) => {
+          this.successMessage = `¡Bienvenido, ${user.name}!`;
+
           this.registerForm.reset();
+
+          this.router.navigateByUrl('/');
         },
         error: (error: HttpErrorResponse) => {
+          if (registrationCreated) {
+            this.errorMessage =
+              'Tu cuenta fue creada, pero no pudimos verificar tu sesión. Intenta iniciar sesión.';
+            return;
+          }
+
           if (error.status === 422) {
             this.errorMessage =
               error.error?.message ?? 'Revisa los datos del formulario.';
             return;
           }
-        
+
           this.errorMessage =
             'No fue posible completar el registro. Inténtalo nuevamente.';
         },
