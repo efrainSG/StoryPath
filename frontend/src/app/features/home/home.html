@@ -1,4 +1,12 @@
 <main class="home">
     <h1>Universo Narrativo</h1>
     <p>Un universo de historias, decisiones y mundos por explorar.</p>
+
+    @if (authState.isLoading()) {
+        <p>Comprobando sesión...</p>
+    } @else if (authState.isAuthenticated()) {
+        <p>¡Bienvenido, {{ authState.user()?.name }}!</p>
+    } @else {
+        <p>Estás explorando como visitante.</p>
+    }
 </main>

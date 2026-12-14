@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { finalize, switchMap } from 'rxjs';
+import { finalize, switchMap, tap } from 'rxjs';
+import { AuthState } from '../../../core/auth/auth-state.service';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { CsrfService } from '../../../core/auth/csrf.service';
@@ -18,6 +19,7 @@ export class Login {
   private readonly authService = inject(AuthService);
   private readonly csrfService = inject(CsrfService);
   private readonly router = inject(Router);
+  private readonly authState = inject(AuthState);
 
   isSubmitting = false;
   errorMessage = '';
@@ -50,7 +52,11 @@ export class Login {
     this.csrfService.initialize()
       .pipe(
         switchMap(() => this.authService.login(credentials)),
-        switchMap(() => this.authService.me()),
+        switchMap(() =>
+          this.authService.me().pipe(
+            tap((user) => this.authState.setUser(user)),
+          ),
+        ),
         finalize(() => {
           this.isSubmitting = false;
         }),
