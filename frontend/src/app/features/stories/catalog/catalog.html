@@ -1,0 +1,62 @@
+<section class="catalog">
+    <header class="catalog-header">
+        <h1>Universo Narrativo</h1>
+        <p>Explora historias y descubre nuevos mundos.</p>
+    </header>
+
+    @if (isLoading()) {
+        <p class="loading-message">Cargando historias...</p>
+    } @else if (errorMessage()) {
+        <div class="error-message">
+            <p>{{ errorMessage() }}</p>
+
+            <button type="button" (click)="loadStories(currentPage())">
+                Intentar nuevamente
+            </button>
+        </div>
+    } @else if (stories().length === 0) {
+        <div class="empty-message">
+            <h2>Por ahora no hay historias disponibles</h2>
+            <p>Pronto habrá nuevos mundos por descubrir.</p>
+        </div>
+    } @else {
+        <div class="story-grid">
+        @for (story of stories(); track story.id) {
+            <article class="story-card">
+                @if (story.current_published_version.cover_image_path) {
+                    <img [src]="story.current_published_version.cover_image_path" [alt]="'Portada de ' + story.current_published_version.title" />
+                } @else {
+                    <div class="story-cover-placeholder">
+                        <span>Universo Narrativo</span>
+                    </div>
+                }
+                <div class="story-content">
+                    <h2>{{ story.current_published_version.title }}</h2>
+
+                    @if (story.current_published_version.synopsis) {
+                        <p>{{ story.current_published_version.synopsis }}</p>
+                    }
+
+                    <span class="story-author">
+                        Por {{ story.author.name }}
+                    </span>
+                </div>
+            </article>
+        }
+        </div>
+
+        <nav class="pagination" aria-label="Paginación del catálogo">
+            <button type="button" [disabled]="currentPage() === 1 || isLoading()" (click)="goToPreviousPage()" >
+                Anterior
+            </button>
+
+            <span>
+                Página {{ currentPage() }} de {{ lastPage() }}
+            </span>
+
+            <button type="button" [disabled]="currentPage() === lastPage() || isLoading()" (click)="goToNextPage()" >
+                Siguiente
+            </button>
+        </nav>
+    }
+</section>

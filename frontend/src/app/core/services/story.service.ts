@@ -1,0 +1,26 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+import { Story } from '../models/story.model';
+import { PaginatedResponse } from '../models/paginated-response.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class StoryService {
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl = `${environment.apiUrl}/api/v1/stories`;
+
+  getStories(page: number = 1): Observable<PaginatedResponse<Story>> {
+    const params = new HttpParams()
+      .set('page', page);
+
+    return this.http.get<PaginatedResponse<Story>>(
+      this.apiUrl,
+      { params },
+    );
+  }
+}
