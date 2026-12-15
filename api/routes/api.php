@@ -8,6 +8,7 @@ use App\Http\Controllers\StoryController;
 Route::prefix('v1')->group(function () {
 
     Route::get('/stories', [StoryController::class, 'index']);
+    Route::get('/stories/{slug}', [StoryController::class, 'show']);
     // Autenticación pública
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
