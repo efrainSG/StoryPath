@@ -24,4 +24,21 @@ class StoryController extends Controller
 
         return response()->json($stories);
     }
+
+    public function show(string $slug): JsonResponse
+    {
+        $story = Story::query()
+            ->where('slug', $slug)
+            ->where('status', Story::STATUS_PUBLISHED)
+            ->whereHas('currentPublishedVersion', function ($query) {
+                $query->where('status', 'published');
+            })
+            ->with([
+                'currentPublishedVersion',
+                'author:id,name',
+            ])
+            ->firstOrFail();
+
+        return response()->json($story);
+    }
 }
