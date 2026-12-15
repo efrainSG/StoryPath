@@ -18,6 +18,12 @@ export const routes: Routes = [
         .then((m) => m.Login),
     },
     {
+    path: 'stories',
+    loadComponent: () =>
+        import('./features/stories/catalog/catalog')
+        .then((m) => m.Catalog),
+    },
+    {
         path: '**',
         redirectTo: '',
     },
