@@ -23,4 +23,11 @@ export class StoryService {
       { params },
     );
   }
+
+  getStoryBySlug(slug: string): Observable<Story> {
+    return this.http.get<Story>(
+      `${this.apiUrl}/${encodeURIComponent(slug)}`,
+    );
+  }
+
 }

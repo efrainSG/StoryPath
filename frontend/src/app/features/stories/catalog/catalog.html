@@ -22,7 +22,7 @@
     } @else {
         <div class="story-grid">
         @for (story of stories(); track story.id) {
-            <article class="story-card">
+            <a class="story-card" [routerLink]="['/stories', story.slug]">
                 @if (story.current_published_version.cover_image_path) {
                     <img [src]="story.current_published_version.cover_image_path" [alt]="'Portada de ' + story.current_published_version.title" />
                 } @else {
@@ -41,7 +41,7 @@
                         Por {{ story.author.name }}
                     </span>
                 </div>
-            </article>
+            </a>
         }
         </div>
 
