@@ -5,9 +5,11 @@ import { StoryService } from '../../../core/services/story.service';
 import { Story } from '../../../core/models/story.model';
 import { PaginatedResponse } from '../../../core/models/paginated-response.model';
 
+import { RouterLink } from '@angular/router';
+
 @Component({
   selector: 'app-catalog',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',
 })
