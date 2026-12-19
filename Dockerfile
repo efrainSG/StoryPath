@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
+    libicu-dev \
     && docker-php-ext-configure gd \
         --with-freetype \
         --with-jpeg \
@@ -18,6 +19,7 @@ RUN apt-get update && apt-get install -y \
         zip \
         gd \
         opcache \
+        intl \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
