@@ -41,4 +41,39 @@ class StoryController extends Controller
 
         return response()->json($story);
     }
+
+    public function scene(string $slug, string $sceneKey): JsonResponse
+    {
+        $story = Story::query()
+            ->where('slug', $slug)
+            ->where('status', Story::STATUS_PUBLISHED)
+            ->whereHas('currentPublishedVersion', function ($query) {
+                $query->where('status', 'published');
+            })
+            ->with('currentPublishedVersion')
+            ->firstOrFail();
+
+        $scene = $story->currentPublishedVersion
+            ->scenes()
+            ->where('scene_key', $sceneKey)
+            ->with([
+                'decisions.targetScene:id,scene_key',
+            ])
+            ->firstOrFail();
+
+        return response()->json([
+            'id' => $scene->id,
+            'scene_key' => $scene->scene_key,
+            'title' => $scene->title,
+            'content' => $scene->content,
+            'decisions' => $scene->decisions->map(function ($decision) {
+                return [
+                    'id' => $decision->id,
+                    'text' => $decision->text,
+                    'position' => $decision->position,
+                    'target_scene_key' => $decision->targetScene->scene_key,
+                ];
+            })->values(),
+        ]);
+    }
 }

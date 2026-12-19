@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StoryVersion extends Model
 {
@@ -18,6 +19,7 @@ class StoryVersion extends Model
         'cover_image_path',
         'status',
         'published_at',
+        'initial_scene_id',
     ];
 
     protected function casts(): array
@@ -31,5 +33,20 @@ class StoryVersion extends Model
     public function story(): BelongsTo
     {
         return $this->belongsTo(Story::class);
+    }
+
+    public function scenes(): HasMany
+    {
+        return $this->hasMany(StoryScene::class);
+    }
+
+    public function decisions(): HasMany
+    {
+        return $this->hasMany(StoryDecision::class);
+    }
+
+    public function initialScene(): BelongsTo
+    {
+        return $this->belongsTo(StoryScene::class, 'initial_scene_id');
     }
 }
