@@ -7,6 +7,8 @@ use Tests\TestCase;
 use App\Models\Story;
 use App\Models\StoryVersion;
 use App\Models\User;
+use App\Models\StoryScene;
+use App\Models\StoryDecision;
 
 class StoryCatalogTest extends TestCase
 {
@@ -313,4 +315,158 @@ class StoryCatalogTest extends TestCase
                 'title' => 'Título original',
             ]);
     }
+
+    public function test_guest_can_view_published_story_scene_with_decisions(): void
+    {
+        $author = User::factory()->create();
+
+        $story = Story::create([
+            'author_id' => $author->id,
+            'slug' => 'historia-interactiva',
+            'status' => Story::STATUS_PUBLISHED,
+        ]);
+
+        $version = StoryVersion::create([
+            'story_id' => $story->id,
+            'version_number' => 1,
+            'title' => 'Historia interactiva',
+            'status' => StoryVersion::STATUS_PUBLISHED,
+            'published_at' => now(),
+        ]);
+
+        $sourceScene = StoryScene::create([
+            'story_version_id' => $version->id,
+            'scene_key' => 'inicio',
+            'title' => 'El comienzo',
+            'content' => 'Te encuentras frente a un camino desconocido.',
+        ]);
+
+        $targetScene = StoryScene::create([
+            'story_version_id' => $version->id,
+            'scene_key' => 'el-cruce',
+            'title' => 'El cruce',
+            'content' => 'El camino se divide en dos.',
+        ]);
+
+        StoryDecision::create([
+            'story_version_id' => $version->id,
+            'source_scene_id' => $sourceScene->id,
+            'target_scene_id' => $targetScene->id,
+            'text' => 'Continuar por el sendero desconocido.',
+            'position' => 1,
+        ]);
+
+        $story->current_published_version_id = $version->id;
+        $story->save();
+
+        $response = $this->getJson(
+            '/api/v1/stories/historia-interactiva/scenes/inicio'
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonPath('scene_key', 'inicio')
+            ->assertJsonPath('title', 'El comienzo')
+            ->assertJsonPath(
+                'content',
+                'Te encuentras frente a un camino desconocido.'
+            )
+            ->assertJsonPath('decisions.0.text', 'Continuar por el sendero desconocido.')
+            ->assertJsonPath('decisions.0.position', 1)
+            ->assertJsonPath('decisions.0.target_scene_key', 'el-cruce');
+    }
+
+    public function test_nonexistent_story_scene_returns_not_found(): void
+    {
+        $response = $this->getJson(
+            '/api/v1/stories/historia-inexistente/scenes/inicio'
+        );
+
+        $response->assertNotFound();
+    }
+
+    public function test_scene_from_previous_version_returns_not_found(): void
+    {
+        $author = User::factory()->create();
+
+        $story = Story::create([
+            'author_id' => $author->id,
+            'slug' => 'historia-versionada',
+            'status' => Story::STATUS_PUBLISHED,
+        ]);
+
+        $oldVersion = StoryVersion::create([
+            'story_id' => $story->id,
+            'version_number' => 1,
+            'title' => 'Versión anterior',
+            'status' => StoryVersion::STATUS_PUBLISHED,
+            'published_at' => now()->subMonth(),
+        ]);
+
+        StoryScene::create([
+            'story_version_id' => $oldVersion->id,
+            'scene_key' => 'escena-anterior',
+            'title' => 'Escena anterior',
+            'content' => 'Esta escena pertenece a la versión anterior.',
+        ]);
+
+        $currentVersion = StoryVersion::create([
+            'story_id' => $story->id,
+            'version_number' => 2,
+            'title' => 'Versión vigente',
+            'status' => StoryVersion::STATUS_PUBLISHED,
+            'published_at' => now(),
+        ]);
+
+        StoryScene::create([
+            'story_version_id' => $currentVersion->id,
+            'scene_key' => 'inicio',
+            'title' => 'Inicio actual',
+            'content' => 'Esta es la versión vigente.',
+        ]);
+
+        $story->current_published_version_id = $currentVersion->id;
+        $story->save();
+
+        $response = $this->getJson(
+            '/api/v1/stories/historia-versionada/scenes/escena-anterior'
+        );
+
+        $response->assertNotFound();
+    }
+
+    public function test_scene_from_unpublished_current_version_returns_not_found(): void
+    {
+        $author = User::factory()->create();
+
+        $story = Story::create([
+            'author_id' => $author->id,
+            'slug' => 'historia-con-version-pendiente',
+            'status' => Story::STATUS_PUBLISHED,
+        ]);
+
+        $version = StoryVersion::create([
+            'story_id' => $story->id,
+            'version_number' => 1,
+            'title' => 'Versión pendiente',
+            'status' => StoryVersion::STATUS_DRAFT,
+        ]);
+
+        $scene = StoryScene::create([
+            'story_version_id' => $version->id,
+            'scene_key' => 'inicio',
+            'title' => 'Escena pendiente',
+            'content' => 'Este contenido todavía no debe ser visible.',
+        ]);
+
+        $story->current_published_version_id = $version->id;
+        $story->save();
+
+        $response = $this->getJson(
+            '/api/v1/stories/historia-con-version-pendiente/scenes/inicio'
+        );
+
+        $response->assertNotFound();
+    }
+
 }
