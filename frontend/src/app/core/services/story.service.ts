@@ -6,6 +6,8 @@ import { environment } from '../../../environments/environment';
 import { Story } from '../models/story.model';
 import { PaginatedResponse } from '../models/paginated-response.model';
 
+import { StoryScene } from '../models/story.model';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -30,4 +32,9 @@ export class StoryService {
     );
   }
 
+  getScene(slug: string, sceneKey: string): Observable<StoryScene> {
+    return this.http.get<StoryScene>(
+      `${this.apiUrl}/${encodeURIComponent(slug)}/scenes/${encodeURIComponent(sceneKey)}`,
+    );
+  }
 }

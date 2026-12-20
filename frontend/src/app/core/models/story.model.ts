@@ -20,3 +20,18 @@ export interface StoryAuthor {
   id: number;
   name: string;
 }
+
+export interface StoryScene {
+  id: number;
+  scene_key: string;
+  title: string | null;
+  content: string;
+  decisions: StoryDecision[];
+}
+
+export interface StoryDecision {
+  id: number;
+  text: string;
+  position: number;
+  target_scene_key: string;
+}
