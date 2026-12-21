@@ -1,0 +1,48 @@
+
+@if (isLoading()) {
+  <p class="loading-message">Cargando historia...</p>
+} @else if (errorMessage()) {
+  <section class="story-error">
+    <h1>No encontramos esta historia</h1>
+    <p>{{ errorMessage() }}</p>
+    <a routerLink="/stories">Volver al catálogo</a>
+  </section>
+} @else if (story(); as currentStory) {
+  <article class="story-detail">
+    <header class="story-header">
+      @if (currentStory.current_published_version.cover_image_path) {
+        <img
+          class="story-cover"
+          [src]="currentStory.current_published_version.cover_image_path"
+          [alt]="'Portada de ' + currentStory.current_published_version.title"
+        />
+      } @else {
+        <div class="story-cover-placeholder">
+          <span>Universo Narrativo</span>
+        </div>
+      }
+
+      <div class="story-information">
+        <h1>{{ currentStory.current_published_version.title }}</h1>
+
+        @if (currentStory.current_published_version.synopsis) {
+          <p class="story-synopsis">
+            {{ currentStory.current_published_version.synopsis }}
+          </p>
+        }
+
+        <p class="story-author">
+          Por {{ currentStory.author.name }}
+        </p>
+      </div>
+    </header>
+
+    <div class="story-actions">
+      <p>¿Listo para comenzar esta aventura?</p>
+      <button type="button" (click)="startReading()">
+        Comenzar a leer
+      </button>
+      <a routerLink="/stories">Volver al catálogo</a>
+    </div>
+  </article>
+}

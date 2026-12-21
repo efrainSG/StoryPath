@@ -1,0 +1,48 @@
+<section class="reader">
+    @if (isLoading()) {
+        <p class="loading-message">Preparando tu lectura...</p>
+    } @else if (errorMessage()) {
+        <div class="error-message">
+            <p>{{ errorMessage() }}</p>
+
+            <button type="button" (click)="loadScene()">
+                Intentar nuevamente
+            </button>
+        </div>
+    } @else if (scene(); as currentScene) {
+        <article class="scene">
+            @if (currentScene.title) {
+                <header class="scene-header">
+                    <h1>{{ currentScene.title }}</h1>
+                </header>
+            }
+
+            <div class="scene-content">
+                {{ currentScene.content }}
+            </div>
+        </article>
+
+        @if (currentScene.decisions.length > 0) {
+            <section class="decisions">
+                <h2>¿Qué harás?</h2>
+
+                <div class="decision-list">
+                    @for (decision of currentScene.decisions; track decision.id) {
+                        <button
+                            type="button"
+                            class="decision-button"
+                            (click)="selectDecision(decision.target_scene_key)"
+                        >
+                            {{ decision.text }}
+                        </button>
+                    }
+                </div>
+            </section>
+        } @else {
+            <section class="story-ending">
+                <h2>Fin de esta historia</h2>
+                <p>Has llegado al final de este camino.</p>
+            </section>
+        }
+    }
+</section>

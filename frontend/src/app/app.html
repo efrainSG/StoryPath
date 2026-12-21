@@ -1,1 +1,32 @@
-<router-outlet />
+<header class="site-header">
+  <div class="header-content">
+    <a class="brand" routerLink="/">
+      <span class="brand-name">Universo Narrativo</span>
+    </a>
+
+    <nav class="main-navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+      <a routerLink="/stories" routerLinkActive="active">Historias</a>
+    </nav>
+
+    <div class="user-navigation">
+      @if (authState.isLoading()) {
+        <span class="loading-message">Cargando...</span>
+      } @else if (authState.isAuthenticated()) {
+         <span class="user-name">
+            {{ authState.user()?.name }}
+        </span>
+        <button type="button" class="logout-button" (click)="logout()">
+            Cerrar sesión
+        </button>
+      } @else {
+        <a routerLink="/login">Iniciar sesión</a>
+        <a routerLink="/register" class="register-link">Registrarse</a>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="page-content">
+  <router-outlet />
+</main>
