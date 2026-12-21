@@ -29,6 +29,11 @@ export const routes: Routes = [
         import('./features/stories/detail/detail').then((m) => m.Detail),
     },
     {
+    path: 'stories/:slug/read/:sceneKey',
+    loadComponent: () =>
+        import('./features/reader/reader').then((m) => m.Reader),
+    },
+    {
         path: '**',
         redirectTo: '',
     },
