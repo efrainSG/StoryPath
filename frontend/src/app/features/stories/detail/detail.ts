@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { StoryService } from '../../../core/services/story.service';
@@ -19,6 +19,8 @@ export class Detail implements OnInit {
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
+  private readonly router = inject(Router);
+
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug');
 
@@ -28,6 +30,24 @@ export class Detail implements OnInit {
     }
 
     this.loadStory(slug);
+  }
+
+  startReading(): void {
+    const story = this.story();
+
+    const initialSceneKey =
+      story?.current_published_version.initial_scene?.scene_key;
+
+    if (!story || !initialSceneKey) {
+      return;
+    }
+
+    this.router.navigate([
+      '/stories',
+      story.slug,
+      'read',
+      initialSceneKey,
+    ]);
   }
 
   private loadStory(slug: string): void {

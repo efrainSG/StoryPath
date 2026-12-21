@@ -34,7 +34,7 @@ class StoryController extends Controller
                 $query->where('status', 'published');
             })
             ->with([
-                'currentPublishedVersion',
+                'currentPublishedVersion.initialScene',
                 'author:id,name',
             ])
             ->firstOrFail();

@@ -14,6 +14,10 @@ export interface StoryVersion {
   cover_image_path: string | null;
   status: string;
   published_at: string | null;
+  initial_scene_id: number | null;
+  initial_scene: {
+    scene_key: string;
+  } | null;
 }
 
 export interface StoryAuthor {
